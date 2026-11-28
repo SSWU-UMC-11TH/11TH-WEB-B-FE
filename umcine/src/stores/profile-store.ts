@@ -8,6 +8,9 @@ interface Profile {
 
 interface ProfileStore {
   profile: Profile;
+  // localStorage에서 프로필을 불러왔는지 나타내요.
+  hasHydrated: boolean;
+  hydrate: () => void;
   saveProfile: (changes: Pick<Profile, "nickname" | "imageDataUrl">) => void;
 }
 
@@ -43,8 +46,12 @@ function loadProfile(): Profile {
   return DEFAULT_PROFILE;
 }
 
+// 서버에는 localStorage가 없어요. 서버 HTML과 브라우저의 첫 렌더가 같도록 기본 정보로 시작하고,
+// 마운트 뒤 Providers에서 hydrate()를 호출해 저장된 정보를 불러와요.
 export const useProfileStore = create<ProfileStore>((set, get) => ({
-  profile: loadProfile(),
+  profile: DEFAULT_PROFILE,
+  hasHydrated: false,
+  hydrate: () => set({ profile: loadProfile(), hasHydrated: true }),
   saveProfile: (changes) => {
     const profile = { ...get().profile, ...changes, nickname: changes.nickname.trim() };
     // 저장 실패 시 조회 화면의 정보까지 바뀌지 않도록 저장부터 완료해요.
