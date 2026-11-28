@@ -1,4 +1,8 @@
-import { useNavigate } from "@tanstack/react-router";
+"use client";
+
+// 폼 상태, FileReader 같은 브라우저 API, localStorage 저장을 사용하므로 Client Component예요.
+// FileReader와 localStorage는 이벤트 핸들러 안에서만 사용해 서버에서 실행되지 않아요.
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent, type SubmitEvent } from "react";
 import { EditIcon } from "../../components/icons";
 import { ProfileAvatar } from "../../components/member/profile-avatar";
@@ -10,7 +14,23 @@ const inputClass =
   "h-12 w-full rounded-lg border border-[#e3e6eb] bg-white px-4 text-sm text-[#17191e] outline-none transition-colors focus:border-[#2563eb] focus:ring-2 focus:ring-[#2563eb]/15";
 
 export function ProfileEditPage() {
-  const navigate = useNavigate();
+  const hasHydrated = useProfileStore((state) => state.hasHydrated);
+
+  // 폼은 처음 렌더링할 때 프로필로 입력값을 채워요. 저장된 프로필을 불러오기 전에 폼을 열면
+  // 기본 프로필이 입력값으로 남으므로, 불러온 뒤에 폼을 렌더링해요.
+  if (!hasHydrated) {
+    return (
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-6 py-16 text-center text-sm text-[#606774] md:px-20">
+        <p role="status">내 정보를 불러오는 중이에요.</p>
+      </main>
+    );
+  }
+
+  return <ProfileEditForm />;
+}
+
+function ProfileEditForm() {
+  const router = useRouter();
   const profile = useProfileStore((state) => state.profile);
   const saveProfile = useProfileStore((state) => state.saveProfile);
   const [nickname, setNickname] = useState(profile.nickname);
@@ -80,7 +100,7 @@ export function ProfileEditPage() {
 
     try {
       saveProfile({ nickname, imageDataUrl });
-      navigate({ to: "/mypage" });
+      router.push("/mypage");
     } catch (error) {
       setSaveError(
         error instanceof DOMException && error.name === "QuotaExceededError"

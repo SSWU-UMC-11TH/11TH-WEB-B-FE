@@ -1,4 +1,5 @@
-import { Link } from "@tanstack/react-router";
+import Image from "next/image";
+import Link from "next/link";
 import type { TmdbMovieListItem } from "../../api/movies/models";
 import { BookmarkIcon, BookmarkOutlineIcon } from "../icons";
 import { cn } from "../../utils/cn";
@@ -21,11 +22,13 @@ export function MovieCard({ movie }: MovieCardProps) {
     <article className="relative flex flex-col gap-1">
       <div className="relative aspect-[241.6/274] overflow-hidden rounded-lg bg-[#e9ecef]">
         {posterUrl ? (
-          <img
-            className="block h-full w-full object-cover"
+          // next/image는 기본으로 지연 로딩해요. sizes는 movie-grid의 열 개수(2/3/4/5열)에 맞춰요.
+          <Image
+            className="object-cover"
             src={posterUrl}
             alt={`${movie.title} 포스터`}
-            loading="lazy"
+            fill
+            sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
           />
         ) : (
           <div className="grid h-full w-full place-items-center text-xs text-[#969da8]">
@@ -60,8 +63,7 @@ export function MovieCard({ movie }: MovieCardProps) {
         {/* after:inset-0으로 링크의 클릭 영역을 카드 전체로 넓혀요. */}
         <h3 className="text-base font-bold leading-5 text-[#17191e]">
           <Link
-            to="/movies/$movieId"
-            params={{ movieId: String(movie.id) }}
+            href={`/movies/${movie.id}`}
             className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-blue-600"
           >
             {movie.title}
