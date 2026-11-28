@@ -20,12 +20,13 @@ export function BookmarkedMovies() {
   const [retryCount, setRetryCount] = useState(0);
   const totalPages = Math.max(1, Math.ceil(movieIds.length / PAGE_SIZE));
 
-  useEffect(() => {
-    if (currentPage > totalPages) {
-      setCurrentPage(totalPages);
-      return;
-    }
+  // 즐겨찾기를 지워 페이지 수가 줄면 마지막 페이지로 옮겨요.
+  // effect 대신 렌더 중에 조정하면 React가 화면에 그리기 전에 바로 다시 렌더링해요.
+  if (currentPage > totalPages) {
+    setCurrentPage(totalPages);
+  }
 
+  useEffect(() => {
     let ignore = false;
 
     async function loadBookmarks() {

@@ -4,7 +4,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, type SubmitEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { movieQueries } from "../../api/movies/movie-queries";
 import {
@@ -24,10 +24,14 @@ export function SearchPage() {
   const query = useSearchParams().get("query") ?? undefined;
   const router = useRouter();
   const [searchText, setSearchText] = useState(query ?? "");
+  const [prevQuery, setPrevQuery] = useState(query);
 
-  useEffect(() => {
+  // 뒤로 가기 등으로 URL 검색어가 바뀌면 입력창도 맞춰요.
+  // effect 대신 렌더 중에 이전 값과 비교해 조정하면 불필요한 렌더를 한 번 줄일 수 있어요.
+  if (query !== prevQuery) {
+    setPrevQuery(query);
     setSearchText(query ?? "");
-  }, [query]);
+  }
 
   const normalizedQuery = query?.trim() ?? "";
 
