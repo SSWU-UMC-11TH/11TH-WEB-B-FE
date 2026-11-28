@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import Link from "next/link";
 import { isHTTPError } from "ky";
 import { useEffect, useState } from "react";
 import type { TmdbMovieListItem } from "../../api/movies/models";
@@ -9,6 +9,7 @@ import { Pagination } from "./pagination";
 const PAGE_SIZE = 10;
 
 export function BookmarkedMovies() {
+  const hasHydrated = useBookmarkStore((state) => state.hasHydrated);
   const movieIds = useBookmarkStore((state) => state.bookmarkedMovieIds);
   const removeBookmark = useBookmarkStore((state) => state.removeBookmark);
   const [currentPage, setCurrentPage] = useState(1);
@@ -19,12 +20,13 @@ export function BookmarkedMovies() {
   const [retryCount, setRetryCount] = useState(0);
   const totalPages = Math.max(1, Math.ceil(movieIds.length / PAGE_SIZE));
 
-  useEffect(() => {
-    if (currentPage > totalPages) {
-      setCurrentPage(totalPages);
-      return;
-    }
+  // 즐겨찾기를 지워 페이지 수가 줄면 마지막 페이지로 옮겨요.
+  // effect 대신 렌더 중에 조정하면 React가 화면에 그리기 전에 바로 다시 렌더링해요.
+  if (currentPage > totalPages) {
+    setCurrentPage(totalPages);
+  }
 
+  useEffect(() => {
     let ignore = false;
 
     async function loadBookmarks() {
@@ -93,11 +95,20 @@ export function BookmarkedMovies() {
     };
   }, [movieIds, currentPage, totalPages, retryCount]);
 
+  // 북마크를 불러오기 전의 빈 목록은 실제 상태가 아니므로 "없어요" 대신 로딩을 보여 줘요.
+  if (!hasHydrated) {
+    return (
+      <p role="status" className="py-16 text-center text-sm text-[#606774]">
+        즐겨찾기 영화를 불러오는 중이에요.
+      </p>
+    );
+  }
+
   if (movieIds.length === 0) {
     return (
       <div className="py-16 text-center">
         <p className="text-sm text-[#606774]">아직 즐겨찾기한 영화가 없어요.</p>
-        <Link to="/" className="mt-3 inline-block text-sm font-bold text-[#2563eb] hover:underline">
+        <Link href="/" className="mt-3 inline-block text-sm font-bold text-[#2563eb] hover:underline">
           영화 둘러보기
         </Link>
       </div>

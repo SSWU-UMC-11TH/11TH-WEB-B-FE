@@ -1,5 +1,10 @@
+"use client";
+
+// 평점 입력 상태, 북마크 store, TanStack Query 훅을 사용하므로 Client Component예요.
 import { useState, type ReactNode } from "react";
-import { Link, useParams } from "@tanstack/react-router";
+import Image from "next/image";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { movieQueries } from "../../api/movies/movie-queries";
 import {
@@ -22,7 +27,7 @@ import { useBookmarkStore } from "../../stores/bookmark-store";
 const RATING_COUNT = 5;
 
 export function MovieDetailPage() {
-  const { movieId } = useParams({ from: "/movies/$movieId" });
+  const { movieId } = useParams<{ movieId: string }>();
   const parsedMovieId = Number(movieId);
   const isValidMovieId = Number.isInteger(parsedMovieId) && parsedMovieId > 0;
 
@@ -72,10 +77,14 @@ export function MovieDetailPage() {
       {/* 히어로 영역은 본문 좌우 여백을 상쇄해 화면 끝까지 채워요. */}
       <section className="relative -mx-6 aspect-[1440/360] overflow-hidden bg-[#606774] md:-mx-20">
         {backdropUrl ? (
-          <img
-            className="absolute inset-0 h-full w-full object-cover"
+          // 화면에 가장 먼저 크게 보이는 이미지라 지연 로딩하지 않고 미리 불러와요.
+          <Image
+            className="object-cover"
             src={backdropUrl}
             alt=""
+            fill
+            sizes="100vw"
+            preload
           />
         ) : (
           <div className="absolute inset-0 grid place-items-center text-sm text-white/70">
@@ -85,7 +94,7 @@ export function MovieDetailPage() {
         <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/15 to-transparent" />
 
         <Link
-          to="/"
+          href="/"
           className="absolute left-6 top-6 flex items-center gap-1.5 text-sm font-semibold text-white"
         >
           <ChevronLeftIcon width={16} height={16} />
@@ -110,10 +119,13 @@ export function MovieDetailPage() {
       <div className="grid items-start gap-8 pt-8 lg:grid-cols-[200px_1fr_360px]">
         <div className="flex max-w-[220px] flex-col gap-3 lg:-mt-[17px] lg:max-w-none">
           {posterUrl ? (
-            <img
+            <Image
               className="block h-[286px] w-[200px] rounded-[10px] bg-[#f6f7f9] object-cover"
               src={posterUrl}
               alt={`${movie.title} 포스터`}
+              width={200}
+              height={286}
+              sizes="200px"
             />
           ) : (
             <div className="grid h-[286px] w-[200px] place-items-center rounded-[10px] bg-[#e9ecef] text-xs text-[#969da8]">

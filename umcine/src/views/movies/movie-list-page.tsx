@@ -1,3 +1,6 @@
+"use client";
+
+// 페이지 번호 상태와 TanStack Query 훅을 사용하므로 Client Component예요.
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { movieQueries } from "../../api/movies/movie-queries";

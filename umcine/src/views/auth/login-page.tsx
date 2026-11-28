@@ -1,3 +1,6 @@
+"use client";
+
+// 입력값 상태와 제출 이벤트를 다루므로 Client Component예요.
 import { useState, type SubmitEvent } from "react";
 import { LockIcon, MailIcon } from "../../components/icons";
 

@@ -1,5 +1,10 @@
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { useEffect, useState, type SubmitEvent } from "react";
+"use client";
+
+// 검색어 입력 상태, URL 검색어, 북마크 store를 사용하므로 Client Component예요.
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState, type SubmitEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { movieQueries } from "../../api/movies/movie-queries";
 import {
@@ -15,13 +20,18 @@ import { getTmdbPosterUrl } from "../../utils/movies/tmdb-image";
 import { useBookmarkStore } from "../../stores/bookmark-store";
 
 export function SearchPage() {
-  const { query } = useSearch({ from: "/search" });
-  const navigate = useNavigate({ from: "/search" });
+  // TanStack Router의 validateSearch 대신 ?query= 값을 직접 읽어요. 값이 없으면 null이에요.
+  const query = useSearchParams().get("query") ?? undefined;
+  const router = useRouter();
   const [searchText, setSearchText] = useState(query ?? "");
+  const [prevQuery, setPrevQuery] = useState(query);
 
-  useEffect(() => {
+  // 뒤로 가기 등으로 URL 검색어가 바뀌면 입력창도 맞춰요.
+  // effect 대신 렌더 중에 이전 값과 비교해 조정하면 불필요한 렌더를 한 번 줄일 수 있어요.
+  if (query !== prevQuery) {
+    setPrevQuery(query);
     setSearchText(query ?? "");
-  }, [query]);
+  }
 
   const normalizedQuery = query?.trim() ?? "";
 
@@ -36,9 +46,9 @@ export function SearchPage() {
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextQuery = searchText.trim();
-    navigate({
-      search: nextQuery ? { query: nextQuery } : {},
-    });
+    router.push(
+      nextQuery ? `/search?${new URLSearchParams({ query: nextQuery })}` : "/search",
+    );
   }
 
   // 검색어가 없을 때는 입력창만 크게 보여 줘요.
@@ -152,8 +162,7 @@ export function SearchPage() {
                 <div className="mt-1 flex items-center gap-3">
                   <SearchBookmarkButton movieId={movie.id} title={movie.title} />
                   <Link
-                    to="/movies/$movieId"
-                    params={{ movieId: String(movie.id) }}
+                    href={`/movies/${movie.id}`}
                     className="flex items-center gap-1 text-xs font-extrabold leading-none text-[#2563eb] hover:underline"
                   >
                     상세 보기
@@ -186,10 +195,13 @@ function SearchPoster({ posterPath, title }: SearchPosterProps) {
   }
 
   return (
-    <img
+    <Image
       className="h-[190px] w-[126px] shrink-0 rounded-lg bg-[#e9ecef] object-cover"
       src={posterUrl}
       alt={`${title} 포스터`}
+      width={126}
+      height={190}
+      sizes="126px"
     />
   );
 }

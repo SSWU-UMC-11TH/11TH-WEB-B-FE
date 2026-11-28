@@ -1,4 +1,7 @@
-import { Link } from "@tanstack/react-router";
+"use client";
+
+// localStorage에서 불러온 프로필 store를 구독하므로 Client Component예요.
+import Link from "next/link";
 import { ProfileAvatar } from "../../components/member/profile-avatar";
 import { BookmarkedMovies } from "../../components/movies/bookmarked-movies";
 import { useProfileStore } from "../../stores/profile-store";
@@ -14,7 +17,7 @@ export function MyPage() {
             내 정보
           </h1>
           <Link
-            to="/mypage/edit"
+            href="/mypage/edit"
             className="flex h-10 shrink-0 items-center rounded-lg bg-[#2563eb] px-4 text-sm font-bold text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563eb]"
           >
             정보 수정
