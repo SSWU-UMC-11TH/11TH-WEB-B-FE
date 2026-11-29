@@ -14,8 +14,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="ko">
       <body>
         <div className="flex min-h-screen flex-col bg-[#f6f7f9] font-umcine leading-[normal] text-[#111] [&>main]:flex-1">
-          <Header />
-          <QueryProvider>{children}</QueryProvider>
+          <QueryProvider>
+            <Header />
+            {children}
+          </QueryProvider>
           <Footer />
         </div>
       </body>

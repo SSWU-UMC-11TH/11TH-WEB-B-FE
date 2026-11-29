@@ -11,11 +11,14 @@ const createAuthState: StateCreator<AuthState> = (set) => ({
   setAccessToken: (accessToken) => set({ accessToken }),
 })
 
-export const useAuthStore = typeof window === 'undefined'
-  ? create<AuthState>()(createAuthState)
+const browserStore = typeof window === 'undefined'
+  ? undefined
   : create<AuthState>()(
       persist(createAuthState, {
         name: 'umcine-auth',
         partialize: ({ accessToken }) => ({ accessToken }),
       }),
     )
+
+export const authPersistence = browserStore?.persist
+export const useAuthStore = browserStore ?? create<AuthState>()(createAuthState)

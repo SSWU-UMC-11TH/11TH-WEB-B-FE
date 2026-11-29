@@ -1,5 +1,5 @@
-import TemporaryPage from '../../_layout/temporary-page'
+import { MyProfileEdit } from '../../_account/profile'
 
 export default function EditMyPage() {
-  return <TemporaryPage title="내 정보 수정" />
+  return <MyProfileEdit />
 }

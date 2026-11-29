@@ -1,5 +1,5 @@
-import TemporaryPage from '../_layout/temporary-page'
+import { MyProfile } from '../_account/profile'
 
 export default function MyPage() {
-  return <TemporaryPage title="내 정보" />
+  return <MyProfile />
 }

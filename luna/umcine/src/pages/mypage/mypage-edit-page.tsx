@@ -6,12 +6,16 @@ import { useUpdateMeMutation } from '../../hooks/use-update-me-mutation'
 import { getApiErrorMessage } from '../../utils/api-error-message'
 
 export default function MyPageEditPage() {
-  const { data: member } = useMeQuery()
-  return member ? <ProfileEditForm member={member} /> : null
+  const navigate = useNavigate()
+  return <EditProfile onSuccess={() => navigate({ to: '/mypage' })} />
 }
 
-function ProfileEditForm({ member: { nickname, email } }: { member: MemberInfo }) {
-  const navigate = useNavigate()
+export function EditProfile({ onSuccess }: { onSuccess: () => void | Promise<void> }) {
+  const { data: member } = useMeQuery()
+  return member ? <ProfileEditForm member={member} onSuccess={onSuccess} /> : null
+}
+
+function ProfileEditForm({ member: { nickname, email }, onSuccess }: { member: MemberInfo; onSuccess: () => void | Promise<void> }) {
   const update = useUpdateMeMutation()
   const [draftNickname, setDraftNickname] = React.useState(nickname)
   const trimmedNickname = draftNickname.trim()
@@ -28,7 +32,7 @@ function ProfileEditForm({ member: { nickname, email } }: { member: MemberInfo }
     } catch {
       return
     }
-    await navigate({ to: '/mypage' })
+    await onSuccess()
   }
 
   return (
