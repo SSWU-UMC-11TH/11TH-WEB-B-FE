@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Profile } from '../../../src/pages/mypage/profile-view'
-import { EditProfile } from '../../../src/pages/mypage/mypage-edit-page'
+import { EditProfile } from '../../../src/pages/mypage/profile-edit-view'
 import { movieDetailQueryOptions } from '../_movies/queries'
 import MovieImage from '../_movies/movie-image'
 
