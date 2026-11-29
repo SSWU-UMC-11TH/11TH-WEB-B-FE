@@ -4,6 +4,7 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
+  define: { 'process.env.UMCINE_MEMBER_API_PATH': 'undefined' },
   plugins: [
     tanstackRouter({ autoCodeSplitting: true }),
     react(),
