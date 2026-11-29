@@ -1,5 +1,5 @@
-import TemporaryPage from '../_layout/temporary-page'
+import { Signup } from '../_account/auth-forms'
 
 export default function SignupPage() {
-  return <TemporaryPage title="회원가입" />
+  return <Signup />
 }

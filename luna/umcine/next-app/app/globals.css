@@ -1,5 +1,8 @@
 @import "tailwindcss" source(none);
 @import "../../src/umcine-theme.css";
+@import "../../src/account.css";
 @source "./";
 @source "../../src/components/layout/footer.tsx";
 @source "../../src/components/movies";
+@source "../../src/pages/auth";
+@source "../../src/pages/mypage";

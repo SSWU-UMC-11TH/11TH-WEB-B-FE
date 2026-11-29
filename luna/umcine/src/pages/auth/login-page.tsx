@@ -42,10 +42,20 @@ function LockIcon() {
 }
 
 export default function LoginPage() {
+  const navigate = useNavigate()
+  return <LoginForm
+    onSuccess={() => navigate({ to: "/", replace: true })}
+    signupLink={(className, children) => <Link to="/signup" className={className}>{children}</Link>}
+  />
+}
+
+export function LoginForm({ onSuccess, signupLink }: {
+  onSuccess: () => void | Promise<void>
+  signupLink: (className: string, children: React.ReactNode) => React.ReactNode
+}) {
   const [email, setEmail] = React.useState('')
   const [password, setPassword] = React.useState('')
   const [showPassword, setShowPassword] = React.useState(false)
-  const navigate = useNavigate()
   const login = useLoginMutation()
   const canSubmit = !login.isPending && Boolean(email.trim() && password)
 
@@ -58,7 +68,7 @@ export default function LoginPage() {
     } catch {
       return
     }
-    await navigate({ to: '/', replace: true })
+    await onSuccess()
   }
 
   return (
@@ -141,9 +151,7 @@ export default function LoginPage() {
 
             <p className="mt-6 text-center text-[14px] text-[#6b7280]">
               처음이신가요?{' '}
-              <Link to="/signup" className="font-semibold text-[#2563eb] underline decoration-[#2563eb] underline-offset-2">
-                회원가입
-              </Link>
+              {signupLink("font-semibold text-[#2563eb] underline decoration-[#2563eb] underline-offset-2", "회원가입")}
             </p>
           </div>
         </div>

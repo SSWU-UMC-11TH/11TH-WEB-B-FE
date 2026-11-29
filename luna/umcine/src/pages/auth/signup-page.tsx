@@ -47,6 +47,17 @@ function EyeOffIcon() {
 }
 
 export default function SignupPage() {
+  const navigate = useNavigate()
+  return <SignupForm
+    onSuccess={() => navigate({ to: "/login", replace: true })}
+    loginLink={(className, children) => <Link to="/login" className={className}>{children}</Link>}
+  />
+}
+
+export function SignupForm({ onSuccess, loginLink }: {
+  onSuccess: () => void | Promise<void>
+  loginLink: (className: string, children: React.ReactNode) => React.ReactNode
+}) {
   const [form, setForm] = React.useState<SignupFormState>(initialForm)
   const [showPassword, setShowPassword] = React.useState(false)
   const [showPasswordConfirm, setShowPasswordConfirm] = React.useState(false)
@@ -55,7 +66,6 @@ export default function SignupPage() {
   const [emailDuplicateCheck, setEmailDuplicateCheck] = React.useState<boolean | null>(null)
   const [nicknameDuplicateCheck, setNicknameDuplicateCheck] = React.useState<boolean | null>(null)
   const signup = useSignupMutation()
-  const navigate = useNavigate()
   const [submitError, setSubmitError] = React.useState('')
 
   const emailValidationError = React.useMemo(() => {
@@ -172,7 +182,7 @@ export default function SignupPage() {
     } catch {
       return
     }
-    await navigate({ to: '/login', replace: true })
+    await onSuccess()
   }
 
   const errorMessage = signup.isError ? getApiErrorMessage(signup.error) : submitError
@@ -327,9 +337,7 @@ export default function SignupPage() {
 
             <p className="mt-6 text-center text-[14px] text-[#6b7280]">
               이미 계정이 있나요?{' '}
-              <Link to="/login" className="font-semibold text-[#2563eb] underline decoration-[#2563eb] underline-offset-2">
-                로그인
-              </Link>
+              {loginLink("font-semibold text-[#2563eb] underline decoration-[#2563eb] underline-offset-2", "로그인")}
             </p>
           </div>
         </div>
