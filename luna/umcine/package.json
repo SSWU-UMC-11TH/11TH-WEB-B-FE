@@ -6,7 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dev:next": "next dev next-app --hostname 127.0.0.1 --port 3001",
+    "build:next": "next build next-app",
+    "start:next": "next start next-app --hostname 127.0.0.1 --port 3001",
+    "typecheck:next": "next typegen next-app && tsc --project next-app/tsconfig.json --incremental false",
+    "lint:next": "eslint --config next-app/eslint.config.mjs next-app/app next-app/next.config.ts next-app/postcss.config.mjs next-app/eslint.config.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
@@ -14,6 +19,7 @@
     "@tanstack/react-router": "^1.170.39",
     "clsx": "^2.1.1",
     "ky": "^2.2.0",
+    "next": "16.4.6",
     "react": "18.2.0",
     "react-dom": "18.2.0",
     "tailwind-merge": "^3.7.0",
@@ -21,11 +27,16 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "4.3.3",
     "@tanstack/react-query-devtools": "^5.107.1",
     "@tanstack/router-plugin": "^1.168.40",
+    "@types/node": "26.6.11",
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "4.7.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
+    "postcss": "8.5.28",
     "typescript": "5.1.6",
     "vite": "5.4.0"
   }
