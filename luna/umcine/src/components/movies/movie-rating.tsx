@@ -7,7 +7,7 @@ import { useAuthStore } from '../../stores/auth-store'
 import { getApiErrorMessage } from '../../utils/api-error-message'
 import { getTokenMemberId } from '../../utils/get-token-member-id'
 
-export default function MovieRating({ movieId }: { movieId: number }) {
+export default function MovieRating({ movieId, loginLink }: { movieId: number; loginLink?: React.ReactNode }) {
   const accessToken = useAuthStore((state) => state.accessToken)
   const member = useMeQuery()
   const memberId = accessToken ? getTokenMemberId(accessToken) : null
@@ -16,7 +16,7 @@ export default function MovieRating({ movieId }: { movieId: number }) {
     <div>
       <div>내 평점</div>
       {!accessToken ? (
-        <Link to="/login" className="mt-2 inline-block text-sm text-[#2563eb]">로그인하고 평점 남기기</Link>
+        loginLink ?? <Link to="/login" className="mt-2 inline-block text-sm text-[#2563eb]">로그인하고 평점 남기기</Link>
       ) : member.isError ? (
         <div className="mt-2 text-sm">
           <p role="alert">{getApiErrorMessage(member.error)}</p>

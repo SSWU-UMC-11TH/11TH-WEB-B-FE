@@ -1,9 +1,9 @@
 import ky from 'ky'
-import { env } from '../config/env'
+import { backendApiBaseUrl } from '../config/backend-env'
 import { useAuthStore } from '../stores/auth-store'
 
 export const apiClient = ky.create({
-  baseUrl: `${env.apiBaseUrl}/`,
+  baseUrl: `${backendApiBaseUrl}/`,
   headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
   timeout: 10000,
   retry: 0,

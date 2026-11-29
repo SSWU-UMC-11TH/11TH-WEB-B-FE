@@ -1,5 +1,5 @@
-import TemporaryPage from './_layout/temporary-page'
+import MovieList from './_movies/list'
 
 export default function HomePage() {
-  return <TemporaryPage title="영화 목록" />
+  return <main><MovieList /></main>
 }

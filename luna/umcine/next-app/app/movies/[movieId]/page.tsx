@@ -1,19 +1,24 @@
 import { Suspense } from 'react'
-import TemporaryPage from '../../_layout/temporary-page'
+import RequestStatus from '../../../../src/components/movies/request-status'
+import { isValidMovieId } from '../../../lib/movie-id'
+import MovieDetail from '../../_movies/detail'
 
-type MovieParams = Promise<{ movieId: string }>
+type Params = Promise<{ movieId: string }>
 
-async function MovieId({ params }: { params: MovieParams }) {
+async function MovieContent({ params }: { params: Params }) {
   const { movieId } = await params
-  return <p className="mt-2">영화 ID: {movieId}</p>
+  if (!isValidMovieId(movieId)) {
+    return <RequestStatus error="잘못된 영화 ID입니다. 양의 정수를 입력해 주세요." />
+  }
+  return <MovieDetail movieId={Number(movieId)} />
 }
 
-export default function MoviePage({ params }: { params: MovieParams }) {
+export default function MoviePage({ params }: { params: Params }) {
   return (
-    <TemporaryPage title="영화 상세">
-      <Suspense fallback={<p className="mt-2">영화 ID를 확인하는 중이에요.</p>}>
-        <MovieId params={params} />
+    <main>
+      <Suspense fallback={<RequestStatus />}>
+        <MovieContent params={params} />
       </Suspense>
-    </TemporaryPage>
+    </main>
   )
 }

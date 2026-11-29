@@ -1,19 +1,21 @@
 import { Suspense } from 'react'
-import TemporaryPage from '../_layout/temporary-page'
+import RequestStatus from '../../../src/components/movies/request-status'
+import SearchMovies from '../_movies/search'
 
 type SearchParams = Promise<{ query?: string | string[] }>
 
-async function SearchTerm({ searchParams }: { searchParams: SearchParams }) {
+async function SearchContent({ searchParams }: { searchParams: SearchParams }) {
   const { query } = await searchParams
-  return typeof query === 'string' && query ? <p className="mt-2">검색어: {query}</p> : null
+  const value = typeof query === 'string' ? query : ''
+  return <SearchMovies key={value} query={value} />
 }
 
 export default function SearchPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <TemporaryPage title="영화 검색">
-      <Suspense fallback={null}>
-        <SearchTerm searchParams={searchParams} />
+    <main>
+      <Suspense fallback={<RequestStatus />}>
+        <SearchContent searchParams={searchParams} />
       </Suspense>
-    </TemporaryPage>
+    </main>
   )
 }
