@@ -4,14 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "dev:next": "next dev next-app --hostname 127.0.0.1 --port 3001",
-    "build:next": "next build next-app",
-    "start:next": "next start next-app --hostname 127.0.0.1 --port 3001",
-    "typecheck:next": "next typegen next-app && tsc --project next-app/tsconfig.json --incremental false",
-    "lint:next": "eslint --config next-app/eslint.config.mjs next-app/app next-app/next.config.ts next-app/postcss.config.mjs next-app/eslint.config.mjs"
+    "dev": "next dev --hostname 127.0.0.1 --port 3001",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1 --port 3001",
+    "lint": "eslint app src scripts next.config.ts postcss.config.mjs eslint.config.mjs",
+    "typecheck": "next typegen && tsc --noEmit --incremental false"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
