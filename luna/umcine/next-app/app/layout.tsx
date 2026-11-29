@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
+import Footer from '../../src/components/layout/footer'
+import Header from './_layout/header'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -9,7 +11,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ko">
-      <body>{children}</body>
+      <body>
+        <div className="flex min-h-screen flex-col bg-[#f6f7f9] font-umcine leading-[normal] text-[#111] [&>main]:flex-1">
+          <Header />
+          {children}
+          <Footer />
+        </div>
+      </body>
     </html>
   )
 }

@@ -1,2 +1,4 @@
 @import "tailwindcss" source(none);
+@import "../../src/umcine-theme.css";
 @source "./";
+@source "../../src/components/layout/footer.tsx";
