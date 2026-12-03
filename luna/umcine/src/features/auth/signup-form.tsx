@@ -6,6 +6,13 @@ import { getApiErrorMessage } from '../../utils/api-error-message'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PASSWORD_REGEX = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[!@#$%^&*]).{8,}$/
+const DUPLICATE_CHECK_ERROR = '중복 확인에 실패했어요. 중복 확인 버튼을 눌러 다시 시도해 주세요.'
+
+type DuplicateCheck = boolean | 'error' | null
+
+function duplicateCheckResult(available: unknown): DuplicateCheck {
+  return typeof available === 'boolean' ? available : 'error'
+}
 
 interface SignupFormState {
   email: string
@@ -54,10 +61,9 @@ export function SignupForm({ onSuccess, loginLink }: {
   const [showPasswordConfirm, setShowPasswordConfirm] = React.useState(false)
   const [isCheckingEmail, setIsCheckingEmail] = React.useState(false)
   const [isCheckingNickname, setIsCheckingNickname] = React.useState(false)
-  const [emailDuplicateCheck, setEmailDuplicateCheck] = React.useState<boolean | null>(null)
-  const [nicknameDuplicateCheck, setNicknameDuplicateCheck] = React.useState<boolean | null>(null)
+  const [emailDuplicateCheck, setEmailDuplicateCheck] = React.useState<DuplicateCheck>(null)
+  const [nicknameDuplicateCheck, setNicknameDuplicateCheck] = React.useState<DuplicateCheck>(null)
   const signup = useSignupMutation()
-  const [submitError, setSubmitError] = React.useState('')
 
   const emailValidationError = React.useMemo(() => {
     if (!form.email.trim()) return '이메일을 입력해 주세요.'
@@ -96,8 +102,6 @@ export function SignupForm({ onSuccess, loginLink }: {
   const handleFieldChange = (field: keyof SignupFormState, value: string) => {
     setForm((current) => ({ ...current, [field]: value }))
     if (signup.isError) signup.reset()
-    setSubmitError('')
-
     if (field === 'email') {
       setEmailDuplicateCheck(null)
     }
@@ -112,20 +116,17 @@ export function SignupForm({ onSuccess, loginLink }: {
 
     if (!trimmedEmail || emailValidationError) {
       setEmailDuplicateCheck(null)
-      setSubmitError('')
       return
     }
 
     setIsCheckingEmail(true)
-    setSubmitError('')
+    setEmailDuplicateCheck(null)
 
     try {
       const response = await checkEmailDuplicate(trimmedEmail)
-      setEmailDuplicateCheck(response.available)
-    } catch (error) {
-      const message = getApiErrorMessage(error)
-      setEmailDuplicateCheck(false)
-      setSubmitError(message)
+      setEmailDuplicateCheck(duplicateCheckResult(response?.available))
+    } catch {
+      setEmailDuplicateCheck('error')
     } finally {
       setIsCheckingEmail(false)
     }
@@ -136,20 +137,17 @@ export function SignupForm({ onSuccess, loginLink }: {
 
     if (!normalizedValue || nicknameValidationError) {
       setNicknameDuplicateCheck(null)
-      setSubmitError('')
       return
     }
 
     setIsCheckingNickname(true)
-    setSubmitError('')
+    setNicknameDuplicateCheck(null)
 
     try {
       const response = await checkNicknameDuplicate(normalizedValue)
-      setNicknameDuplicateCheck(response.available)
-    } catch (error) {
-      const message = getApiErrorMessage(error)
-      setNicknameDuplicateCheck(false)
-      setSubmitError(message)
+      setNicknameDuplicateCheck(duplicateCheckResult(response?.available))
+    } catch {
+      setNicknameDuplicateCheck('error')
     } finally {
       setIsCheckingNickname(false)
     }
@@ -161,8 +159,6 @@ export function SignupForm({ onSuccess, loginLink }: {
     if (!canSubmit) {
       return
     }
-
-    setSubmitError('')
 
     try {
       await signup.mutateAsync({
@@ -176,7 +172,7 @@ export function SignupForm({ onSuccess, loginLink }: {
     await onSuccess()
   }
 
-  const errorMessage = signup.isError ? getApiErrorMessage(signup.error) : submitError
+  const errorMessage = signup.isError ? getApiErrorMessage(signup.error) : ''
 
   return (
     <>
@@ -222,6 +218,9 @@ export function SignupForm({ onSuccess, loginLink }: {
                 {!emailValidationError && emailDuplicateCheck === false && (
                   <p className="mt-2 text-sm text-[#ef4444]">이미 사용 중인 이메일입니다.</p>
                 )}
+                {!emailValidationError && emailDuplicateCheck === 'error' && (
+                  <p role="alert" className="mt-2 text-sm text-[#ef4444]">{DUPLICATE_CHECK_ERROR}</p>
+                )}
                 {!emailValidationError && emailDuplicateCheck === true && (
                   <p className="mt-2 text-sm text-[#16a34a]">사용 가능한 이메일입니다.</p>
                 )}
@@ -254,6 +253,9 @@ export function SignupForm({ onSuccess, loginLink }: {
                 {form.nickname && nicknameValidationError && <p className="mt-2 text-sm text-[#ef4444]">{nicknameValidationError}</p>}
                 {!nicknameValidationError && nicknameDuplicateCheck === false && (
                   <p className="mt-2 text-sm text-[#ef4444]">이미 사용 중인 닉네임입니다.</p>
+                )}
+                {!nicknameValidationError && nicknameDuplicateCheck === 'error' && (
+                  <p role="alert" className="mt-2 text-sm text-[#ef4444]">{DUPLICATE_CHECK_ERROR}</p>
                 )}
                 {!nicknameValidationError && nicknameDuplicateCheck === true && (
                   <p className="mt-2 text-sm text-[#16a34a]">사용 가능한 닉네임입니다.</p>
