@@ -20,7 +20,7 @@ export default function MovieListPage() {
 
   return (
     <section className="mx-auto max-w-[1200px] px-5 py-7">
-      <h1 className="mt-3 mb-5 text-[24px] font-extrabold">영화 목록</h1>
+      <h1 className="mt-3 mb-5 text-[24px] font-extrabold">지금 인기 있는 영화</h1>
 
       {!moviesQuery.data && moviesQuery.isPending && <RequestStatus />}
       {moviesQuery.isError && <RequestStatus error={getMovieErrorMessage(moviesQuery.error, '영화 목록을 불러오지 못했습니다.')} />}
